@@ -26,6 +26,7 @@ type context interface {
 
 type Renderer struct {
 	Clean     bool
+	MediaDir  string
 	OutputDir string
 	StaticDir string
 	Templates templateSet
@@ -49,6 +50,13 @@ func (r *Renderer) Render(catalog *entity.Catalog) error {
 			if !errors.Is(err, os.ErrNotExist) {
 				return fmt.Errorf("copying static files: %w", err)
 			}
+		}
+	}
+
+	mediaOutputDir := filepath.Join(r.OutputDir, "media", "files")
+	if err := os.CopyFS(mediaOutputDir, os.DirFS(r.MediaDir)); err != nil {
+		if !errors.Is(err, os.ErrNotExist) {
+			return fmt.Errorf("copying media files: %w", err)
 		}
 	}
 

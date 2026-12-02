@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 
 	"github.com/dhemery/glx-web/context"
 	"github.com/dhemery/glx-web/entity"
@@ -81,6 +82,7 @@ func run(_ *cobra.Command, _ []string) error {
 
 	renderer := &render.Renderer{
 		Clean:     clean,
+		MediaDir:  filepath.Join(archiveDir, "media/files"),
 		OutputDir: outputDir,
 		StaticDir: staticDir,
 		Templates: tmpls,

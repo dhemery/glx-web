@@ -16,7 +16,7 @@ type Media struct {
 	// Assertions that directly cite this media as evidence. Assertions
 	// that reference this media only indirectly through citations or
 	// sources are not included.
-	Assertions []*Assertion
+	Assertions AssertionList
 	// Citations of this media.
 	Citations []*Citation
 	// Sources that reference this media.
