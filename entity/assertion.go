@@ -116,6 +116,9 @@ func (a *Assertion) compile(ctx *context) {
 			actx.Sub("Participant").Warnf("discarded participant: %s", err)
 		}
 		a.Participant = participant
+		if participant != nil {
+			participant.Person.addAssertion(a)
+		}
 	case s.Relationship != "":
 		a.Subject = actx.Catalog.RelationshipsByID[s.Relationship]
 		props := actx.GLX.RelationshipProperties
@@ -124,6 +127,9 @@ func (a *Assertion) compile(ctx *context) {
 			actx.Sub("Participant").Warnf("discarded participant: %s", err)
 		}
 		a.Participant = participant
+		if participant != nil {
+			participant.Person.addAssertion(a)
+		}
 	case s.Place != "":
 		a.Subject = actx.Catalog.PlacesByID[s.Place]
 	}
