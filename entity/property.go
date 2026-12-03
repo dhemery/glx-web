@@ -61,6 +61,9 @@ type PropertyField struct {
 
 // String returns the string representation of the value of f.
 func (f PropertyField) String() string {
+	if f.Value == nil {
+		return ""
+	}
 	return f.Value.String()
 }
 
