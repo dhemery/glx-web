@@ -15,6 +15,8 @@ github.com/genealogix/glx v0.0.0-beta.12.0.20261202130652-a6ce6eb56495 h1:Xp4TdH
 github.com/genealogix/glx v0.0.0-beta.12.0.20261202130652-a6ce6eb56495/go.mod h1:bLdbn4EIVnyEbhBVsN9YS8/Ev0S/z4i8wKV1z/Jngxc=
 github.com/go-sprout/sprout v1.1.2 h1:SXwcvySDM3mUaLyM9TKoT1/z6qunYC4nmMhvm0mQmbE=
 github.com/go-sprout/sprout v1.1.2/go.mod h1:U/0DFWSpcwLV5iNgK/4EZCllGvQFxhLSZTappEdLTqE=
+github.com/gomarkdown/markdown v0.0.0-20261203163025-8cdbd496c265 h1:RvHUFgE59gv+9aEuus4ERrS7lZes4lbqeAlMX+p5z1A=
+github.com/gomarkdown/markdown v0.0.0-20261203163025-8cdbd496c265/go.mod h1:y1k49yXXXS2Kifibe9TEOef1b8dMvgpCrSMq4iKd7D8=
 github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=
 github.com/google/go-cmp v0.7.0/go.mod h1:pXiqmnSA92OHEEa9HXL2W4E7lf9JzCmGVUdgjX3N/iU=
 github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=

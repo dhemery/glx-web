@@ -31,6 +31,9 @@ func newFuncMap(c *ctx) map[string]any {
 
 		// Date functions
 		"datestamp": entity.DateStringStamp,
+
+		// Formatting functions
+		"md": renderMarkdown,
 	}
 
 	sh := sprout.New()
