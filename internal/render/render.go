@@ -75,6 +75,7 @@ func (r *Renderer) Render(catalog *entity.Catalog) error {
 	r.renderEntities(catalog.Places())
 	r.renderEntities(catalog.Relationships())
 	r.renderEntities(catalog.Repositories())
+	r.renderEntities(catalog.ResearchLogs())
 	r.renderEntities(catalog.Sources())
 
 	return r.Err

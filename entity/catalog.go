@@ -27,6 +27,7 @@ type Catalog struct {
 	PlacesByID        map[string]*Place        `json:"places,omitempty"`
 	RelationshipsByID map[string]*Relationship `json:"relationships,omitempty"`
 	RepositoriesByID  map[string]*Repository   `json:"repositories,omitempty"`
+	ResearchLogsByID  map[string]*ResearchLog  `json:"research_logs,omitempty"`
 	SourcesByID       map[string]*Source       `json:"sources,omitempty"`
 }
 
@@ -62,6 +63,10 @@ func (c *Catalog) Repositories() RepositoryList {
 	return slices.Collect(maps.Values(c.RepositoriesByID))
 }
 
+func (c *Catalog) ResearchLogs() ResearchLogList {
+	return slices.Collect(maps.Values(c.ResearchLogsByID))
+}
+
 func (c *Catalog) Sources() SourceList {
 	return slices.Collect(maps.Values(c.SourcesByID))
 }
@@ -80,6 +85,7 @@ func NewCatalog(g *glx.GLXFile, w io.Writer) (*Catalog, error) {
 		PlacesByID:        make(map[string]*Place),
 		RelationshipsByID: make(map[string]*Relationship),
 		RepositoriesByID:  make(map[string]*Repository),
+		ResearchLogsByID:  make(map[string]*ResearchLog),
 		SourcesByID:       make(map[string]*Source),
 	}
 
@@ -115,6 +121,10 @@ func NewCatalog(g *glx.GLXFile, w io.Writer) (*Catalog, error) {
 		c.RepositoriesByID[id] = newRepository(id, gr)
 	}
 
+	for id, gl := range g.ResearchLogs {
+		c.ResearchLogsByID[id] = newResearchLog(id, gl)
+	}
+
 	for id, gs := range g.Sources {
 		c.SourcesByID[id] = newSource(id, gs)
 	}
@@ -128,6 +138,7 @@ func NewCatalog(g *glx.GLXFile, w io.Writer) (*Catalog, error) {
 	compile(ctx, c.PlacesByID)
 	compile(ctx, c.RelationshipsByID)
 	compile(ctx, c.RepositoriesByID)
+	compile(ctx, c.ResearchLogsByID)
 	compile(ctx, c.SourcesByID)
 
 	return c, nil
