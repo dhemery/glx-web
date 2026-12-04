@@ -17,6 +17,7 @@ type Person struct {
 	Events EventList
 	// Relationships this person participated in.
 	Relationships RelationshipList
+	ResearchLogs  ResearchLogList
 }
 
 // DisplayName returns a display name extracted from p's properties.
@@ -90,6 +91,10 @@ func (p *Person) addAssertion(a *Assertion) resolver {
 	p.Assertions = append(p.Assertions, a)
 
 	return resolverForProperty(glx.PropPersonProperties, a.Assertion.Property)
+}
+
+func (p *Person) addResearchLog(l *ResearchLog) {
+	p.ResearchLogs = append(p.ResearchLogs, l)
 }
 
 func (p *Person) addEvent(e *Event) {

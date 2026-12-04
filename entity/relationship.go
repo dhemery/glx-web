@@ -18,7 +18,8 @@ type Relationship struct {
 	Type         RelationshipType
 
 	// Assertions about this relationship.
-	Assertions AssertionList
+	Assertions   AssertionList
+	ResearchLogs ResearchLogList
 }
 
 // EntityType returns [glx.EntityTypeRelationships].
@@ -122,4 +123,8 @@ func (r *Relationship) addAssertion(a *Assertion) resolver {
 	r.Assertions = append(r.Assertions, a)
 
 	return resolverForProperty(glx.PropEventProperties, a.Assertion.Property)
+}
+
+func (r *Relationship) addResearchLog(l *ResearchLog) {
+	r.ResearchLogs = append(r.ResearchLogs, l)
 }

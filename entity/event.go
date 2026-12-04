@@ -19,6 +19,7 @@ type Event struct {
 	Assertions AssertionList
 	// Relationships started or ended by this event.
 	Relationships RelationshipList
+	ResearchLogs  ResearchLogList
 }
 
 // EntityType returns [glx.EntityTypeEvents].
@@ -114,4 +115,8 @@ func (e *Event) addAssertion(a *Assertion) resolver {
 
 func (e *Event) addRelationship(r *Relationship) {
 	e.Relationships = append(e.Relationships, r)
+}
+
+func (e *Event) addResearchLog(l *ResearchLog) {
+	e.ResearchLogs = append(e.ResearchLogs, l)
 }

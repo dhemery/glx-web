@@ -18,7 +18,8 @@ type Place struct {
 	ChildPlaces PlaceList
 	// Events identified as happening specifically in this place. This does
 	// not include events in the "child" places of this place.
-	Events EventList
+	Events       EventList
+	ResearchLogs ResearchLogList
 }
 
 // EntityType returns [glx.EntityTypePlaces].
@@ -89,6 +90,10 @@ func (p *Place) addAssertion(a *Assertion) resolver {
 	default:
 		return resolverForProperty(glx.PropPlaceProperties, propName)
 	}
+}
+
+func (p *Place) addResearchLog(l *ResearchLog) {
+	p.ResearchLogs = append(p.ResearchLogs, l)
 }
 
 func (p *Place) addChild(child *Place) {

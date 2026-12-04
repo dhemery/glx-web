@@ -155,6 +155,7 @@ func (a *Assertion) compile(ctx *context) {
 
 type subject interface {
 	addAssertion(*Assertion) resolver
+	addResearchLog(*ResearchLog)
 }
 
 type resolver interface {
