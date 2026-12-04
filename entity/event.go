@@ -12,7 +12,7 @@ type Event struct {
 
 	Participants ParticipantList
 	Place        *Place
-	Properties   map[string]*Property
+	Properties   PropertySet
 	Type         EventType
 
 	// Assertions about this event.

@@ -9,7 +9,7 @@ type Person struct {
 	*glx.Person
 	id string
 
-	Properties map[string]*Property
+	Properties PropertySet
 
 	// Assertions about this person.
 	Assertions AssertionList

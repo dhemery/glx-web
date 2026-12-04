@@ -9,7 +9,7 @@ type Source struct {
 	id string
 
 	Media      []*Media
-	Properties map[string]*Property
+	Properties PropertySet
 	Repository *Repository
 	Type       SourceType
 

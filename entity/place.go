@@ -9,7 +9,7 @@ type Place struct {
 	id string
 
 	Parent     *Place
-	Properties map[string]*Property
+	Properties PropertySet
 	Type       PlaceType
 
 	// Assertions about this place.

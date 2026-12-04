@@ -2,6 +2,7 @@ package entity
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/genealogix/glx/go-glx"
 )
@@ -13,17 +14,27 @@ type Property struct {
 	Entries    []*PropertyEntry        `json:"entries,omitzero,omitempty"`
 }
 
-// String returns the string value of the first entry of p.
-func (p Property) String() string {
-	return p.Entry().String()
-}
-
 // Entry returns the first entry of p.
 func (p Property) Entry() *PropertyEntry {
 	if len(p.Entries) == 0 {
 		return nil
 	}
 	return p.Entries[0]
+}
+
+func (p Property) IsMultiValued() bool {
+	mv := p.Definition.MultiValue
+	return mv != nil && *mv
+}
+
+func (p Property) IsTemporal() bool {
+	t := p.Definition.Temporal
+	return t != nil && *t
+}
+
+// String returns the string value of the first entry of p.
+func (p Property) String() string {
+	return p.Entry().String()
 }
 
 // PropertyEntry holds a single entry of a property of an entity. Each
@@ -67,10 +78,52 @@ func (f PropertyField) String() string {
 	return f.Value.String()
 }
 
-func parseProperties(ctx *context, rawProperties map[string]any, defs map[string]*glx.PropertyDefinition) map[string]*Property {
+type PropertySet map[string]*Property
+
+func (m PropertySet) Except(names ...string) PropertySet {
+	var matches = make(PropertySet)
+	for name, p := range m {
+		if !slices.Contains(names, name) {
+			matches[name] = p
+		}
+	}
+	return matches
+}
+
+func (m PropertySet) MultiValued() PropertySet {
+	var matches = make(PropertySet)
+	for name, p := range m {
+		if p.IsMultiValued() {
+			matches[name] = p
+		}
+	}
+	return matches
+}
+
+func (m PropertySet) Scalar() PropertySet {
+	var matches = make(PropertySet)
+	for name, p := range m {
+		if !p.IsMultiValued() && !p.IsTemporal() {
+			matches[name] = p
+		}
+	}
+	return matches
+}
+
+func (m PropertySet) Temporal() PropertySet {
+	var matches = make(PropertySet)
+	for name, p := range m {
+		if p.IsTemporal() {
+			matches[name] = p
+		}
+	}
+	return matches
+}
+
+func parseProperties(ctx *context, rawProperties map[string]any, defs map[string]*glx.PropertyDefinition) PropertySet {
 	ppctx := ctx.Sub("Properties")
 
-	properties := make(map[string]*Property)
+	properties := make(PropertySet)
 	for name, rawProperty := range rawProperties {
 		pctx := ppctx.Sub(name)
 		def := defs[name]

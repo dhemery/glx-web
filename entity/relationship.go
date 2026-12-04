@@ -13,7 +13,7 @@ type Relationship struct {
 
 	EndEvent     *Event
 	Participants ParticipantList
-	Properties   map[string]*Property
+	Properties   PropertySet
 	StartEvent   *Event
 	Type         RelationshipType
 

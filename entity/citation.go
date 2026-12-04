@@ -12,7 +12,7 @@ type Citation struct {
 	id string
 
 	Media      MediaList
-	Properties map[string]*Property
+	Properties PropertySet
 	Repository *Repository
 	Source     *Source
 

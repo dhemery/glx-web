@@ -8,7 +8,7 @@ type Media struct {
 	*glx.Media
 	id string
 
-	Properties map[string]*Property
+	Properties PropertySet
 	// The source documented by this media.
 	Source *Source
 	Type   MediaType

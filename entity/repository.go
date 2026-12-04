@@ -9,7 +9,7 @@ type Repository struct {
 	*glx.Repository
 	id string
 
-	Properties map[string]*Property
+	Properties PropertySet
 	Type       RepositoryType
 
 	// Citations that directly reference this repository. Citations that
