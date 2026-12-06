@@ -1,6 +1,8 @@
 package entity
 
 import (
+	"slices"
+
 	"github.com/genealogix/glx/go-glx"
 )
 
@@ -17,7 +19,8 @@ type Person struct {
 	Events EventList
 	// Relationships this person participated in.
 	Relationships RelationshipList
-	ResearchLogs  ResearchLogList
+	// Research about this person.
+	ResearchLogs ResearchLogList
 }
 
 // DisplayName returns a display name extracted from p's properties.
@@ -33,6 +36,67 @@ func (p *Person) EntityType() glx.EntityType {
 // ID returns the person's ID.
 func (p *Person) ID() string {
 	return p.id
+}
+
+var childRoles = []string{
+	"child",
+	"adopted_child",
+	"foster_child",
+	"stepchild",
+}
+
+var parentRoles = []string{
+	"parent",
+	"adoptive_parent",
+	"foster_parent",
+	"stepparent",
+}
+
+func (p *Person) Children() RelationList {
+	return p.RelationsAs(parentRoles...).WithRoles(childRoles...)
+}
+
+func (p *Person) Spouses() RelationList {
+	return p.RelationsAs("spouse")
+}
+
+func (p *Person) Parents() RelationList {
+	return p.RelationsAs(childRoles...)
+}
+
+func (p *Person) Relations() RelationList {
+	var relations RelationList
+	for _, r := range p.Relationships {
+		for _, pt := range r.Participants {
+			if pt.Person.id != p.id {
+				relations = append(relations, &Relation{pt, r})
+			}
+		}
+	}
+	return relations
+}
+
+// RelationsAs returns the relations in relationships where p's role is present
+// in roles.
+func (p *Person) RelationsAs(roles ...string) RelationList {
+	var relationsAs RelationList
+	for _, r := range p.Relationships {
+		var matchesRole bool
+		var relations RelationList
+		for _, pt := range r.Participants {
+			if pt.Person.id == p.id {
+				if slices.Contains(roles, string(pt.Role)) {
+					matchesRole = true
+				}
+				continue
+			}
+			relations = append(relations, &Relation{pt, r})
+		}
+		if matchesRole {
+			relationsAs = append(relationsAs, relations...)
+		}
+	}
+	return relationsAs
 }
 
 // String returns the person's DisplayName.
