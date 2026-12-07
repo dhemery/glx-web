@@ -2,6 +2,7 @@ package entity
 
 import (
 	"errors"
+	"maps"
 	"slices"
 
 	"github.com/genealogix/glx/go-glx"
@@ -71,52 +72,28 @@ func (c *RelationshipParticipant) HasType(types ...string) bool {
 	return slices.Contains(types, string(c.Relationship.Type))
 }
 
-type RelationshipParticipantList []*RelationshipParticipant
+type RelationshipMap map[*Participant]*Relationship
 
-// WithRoles returns the relations in l whose participant Role is present in roles.
-//
-//	parentRoles := []string{
-//		"parent",
-//		"adoptive_parent",
-//		"foster_parent",
-//		"stepparent",
-//	}
-//	childRoles := []string{
-//		"child",
-//		"adopted_child",
-//		"foster_child",
-//		"stepchild",
-//	}
-//
-//	parents := relations.WithRoles(parentRoles)
-//	spouses := relations.WithRoles("spouse")
-//	children := relations.WithRoles(childRoles)
-func (l RelationshipParticipantList) WithRoles(roles ...string) RelationshipParticipantList {
-	return filterSlice(l, func(r *RelationshipParticipant) bool { return r.HasRole(roles...) })
+func (m RelationshipMap) Participants() ParticipantList {
+	return slices.Collect(maps.Keys(m))
 }
 
-func (l RelationshipParticipantList) WithoutRoles(roles ...string) RelationshipParticipantList {
-	return filterSlice(l, func(r *RelationshipParticipant) bool { return !r.HasRole(roles...) })
+func (l RelationshipMap) WithRoles(roles ...string) RelationshipMap {
+	return filterMap(l, func(pt *Participant, r *Relationship) bool { return pt.HasRole(roles...) })
 }
 
-// RelatedBy returns the relations in l whose relationship Type is present in types.
-func (l RelationshipParticipantList) RelatedBy(types ...string) RelationshipParticipantList {
-	return filterSlice(l, func(r *RelationshipParticipant) bool { return r.HasType(types...) })
+func (l RelationshipMap) WithoutRoles(roles ...string) RelationshipMap {
+	return filterMap(l, func(pt *Participant, r *Relationship) bool { return !pt.HasRole(roles...) })
 }
 
-func (l RelationshipParticipantList) coparticipants() RelationshipParticipantList {
-	var cop RelationshipParticipantList
-	for _, rp := range l {
-		skip := rp.Participant
-		for _, pt := range rp.Relationship.Participants {
-			if pt != skip {
-				cop = append(cop, &RelationshipParticipant{pt, rp.Relationship})
-
-			}
-		}
+func (l RelationshipMap) coparticipants() RelationshipMap {
+	var cop = make(RelationshipMap)
+	for pt, r := range l {
+		maps.Insert(cop, maps.All(r.coparticipantsOf(pt)))
 	}
 	return cop
 }
+
 func parseParticipants(ctx *context, inner []glx.Participant, propertyDefs map[string]*glx.PropertyDefinition) ParticipantList {
 	ppctx := ctx.Sub("Participants")
 

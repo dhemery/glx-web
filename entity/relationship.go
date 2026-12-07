@@ -61,6 +61,16 @@ func (r *Relationship) String() string {
 	}
 }
 
+func (r *Relationship) coparticipantsOf(pt *Participant) RelationshipMap {
+	var cop = make(RelationshipMap)
+	for _, candidate := range r.Participants {
+		if candidate != pt {
+			cop[candidate] = r
+		}
+	}
+	return cop
+}
+
 type RelationshipList []*Relationship
 
 func (l RelationshipList) EntityType() glx.EntityType {

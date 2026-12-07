@@ -17,8 +17,8 @@ type Person struct {
 	Assertions AssertionList
 	// Events this person participated in.
 	Events EventList
-	// Relationships this person participated in.
-	Relationships RelationshipParticipantList
+	// Relationships this person participated in, keyed by Participant.
+	Relationships RelationshipMap
 	// Research about this person.
 	ResearchLogs ResearchLogList
 }
@@ -58,21 +58,21 @@ var coupleRoles = []string{
 
 var familyRoles = slices.Concat(childRoles, parentRoles, coupleRoles)
 
-func (p *Person) Children() RelationshipParticipantList {
+func (p *Person) Children() RelationshipMap {
 	return p.Relationships.WithRoles(parentRoles...).coparticipants().WithRoles(childRoles...)
 }
 
-func (p *Person) Spouses() RelationshipParticipantList {
+func (p *Person) Spouses() RelationshipMap {
 	return p.Relationships.WithRoles(coupleRoles...).coparticipants()
 }
 
-func (p *Person) Parents() RelationshipParticipantList {
+func (p *Person) Parents() RelationshipMap {
 	return p.Relationships.WithRoles(childRoles...).coparticipants()
 }
 
 // Associates returns all relationship participants other then children,
 // spouses, and parents.
-func (p *Person) Associates() RelationshipParticipantList {
+func (p *Person) Associates() RelationshipMap {
 	return p.Relationships.WithoutRoles(familyRoles...).coparticipants()
 }
 
@@ -116,8 +116,9 @@ func (l PersonList) GroupBySurname() map[string]PersonList {
 
 func newPerson(id string, inner *glx.Person) *Person {
 	return &Person{
-		Person: inner,
-		id:     id,
+		Person:        inner,
+		id:            id,
+		Relationships: make(RelationshipMap),
 	}
 }
 
@@ -146,5 +147,5 @@ func (p *Person) addEvent(e *Event) {
 }
 
 func (p *Person) addRelationship(pt *Participant, r *Relationship) {
-	p.Relationships = append(p.Relationships, &RelationshipParticipant{pt, r})
+	p.Relationships[pt] = r
 }
