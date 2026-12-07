@@ -45,6 +45,15 @@ func (l ParticipantList) Sort() ParticipantList {
 	return sortedByString(l)
 }
 
+func (l ParticipantList) SortByBirthDate() ParticipantList {
+	var sorted = slices.Clone(l)
+	byBirthDate := func(a, b *Participant) int {
+		return CompareDateStrings(a.Person.BirthDate(), b.Person.BirthDate())
+	}
+	slices.SortStableFunc(sorted, byBirthDate)
+	return sorted
+}
+
 // WithRoles returns the participants in l whose Role is present in roles.
 func (l ParticipantList) WithRoles(roles ...string) ParticipantList {
 	var matches ParticipantList
@@ -92,6 +101,37 @@ func (l RelationshipMap) coparticipants() RelationshipMap {
 		maps.Insert(cop, maps.All(r.coparticipantsOf(pt)))
 	}
 	return cop
+}
+
+type EventParticipant struct {
+	*Participant
+	Event *Event
+}
+
+func (c *EventParticipant) HasRole(roles ...string) bool {
+	return slices.Contains(roles, string(c.Role))
+}
+
+func (c *EventParticipant) HasType(types ...string) bool {
+	return slices.Contains(types, string(c.Event.Type))
+}
+
+type EventMap map[*Participant]*Event
+
+func (m EventMap) Participants() ParticipantList {
+	return slices.Collect(maps.Keys(m))
+}
+
+func (m EventMap) Events() EventList {
+	return slices.Collect(maps.Values(m))
+}
+
+func (l EventMap) WithRoles(roles ...string) EventMap {
+	return filterMap(l, func(pt *Participant, _ *Event) bool { return pt.HasRole(roles...) })
+}
+
+func (l EventMap) WithTypes(types ...string) EventMap {
+	return filterMap(l, func(_ *Participant, e *Event) bool { return e.HasType(types...) })
 }
 
 func parseParticipants(ctx *context, inner []glx.Participant, propertyDefs map[string]*glx.PropertyDefinition) ParticipantList {

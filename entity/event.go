@@ -90,8 +90,8 @@ func (e *Event) compile(ctx *context) {
 	// Ignoring error. GLX validation guarantees that the type is present and valid.
 	e.Type = EventType(inner.Type)
 
-	for _, p := range e.Participants {
-		p.Person.addEvent(e)
+	for _, pt := range e.Participants {
+		pt.Person.addEvent(pt, e)
 	}
 
 	if e.Place != nil {

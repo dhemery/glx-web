@@ -15,12 +15,28 @@ type Person struct {
 
 	// Assertions about this person.
 	Assertions AssertionList
-	// Events this person participated in.
-	Events EventList
-	// Relationships this person participated in, keyed by Participant.
+	// Events this person participated in, keyed by participant.
+	Events EventMap
+	// Relationships this person participated in, keyed by participant.
 	Relationships RelationshipMap
 	// Research about this person.
 	ResearchLogs ResearchLogList
+}
+
+func (p *Person) BirthDate() glx.DateString {
+	birthEvents := p.Events.WithTypes("birth").WithRoles("subject", "principal").Events()
+	if len(birthEvents) == 0 {
+		return ""
+	}
+	return birthEvents[0].Date
+}
+
+func (p *Person) DeathDate() glx.DateString {
+	deathEvents := p.Events.WithTypes("death").WithRoles("subject", "principal").Events()
+	if len(deathEvents) == 0 {
+		return ""
+	}
+	return deathEvents[0].Date
 }
 
 // DisplayName returns a display name extracted from p's properties.
@@ -118,6 +134,7 @@ func newPerson(id string, inner *glx.Person) *Person {
 	return &Person{
 		Person:        inner,
 		id:            id,
+		Events:        make(EventMap),
 		Relationships: make(RelationshipMap),
 	}
 }
@@ -139,11 +156,8 @@ func (p *Person) addResearchLog(l *ResearchLog) {
 	p.ResearchLogs = append(p.ResearchLogs, l)
 }
 
-func (p *Person) addEvent(e *Event) {
-	if p == nil {
-		return
-	}
-	p.Events = append(p.Events, e)
+func (p *Person) addEvent(pt *Participant, e *Event) {
+	p.Events[pt] = e
 }
 
 func (p *Person) addRelationship(pt *Participant, r *Relationship) {
