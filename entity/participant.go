@@ -87,17 +87,17 @@ func (m RelationshipMap) Participants() ParticipantList {
 	return slices.Collect(maps.Keys(m))
 }
 
-func (l RelationshipMap) WithRoles(roles ...string) RelationshipMap {
-	return filterMap(l, func(pt *Participant, r *Relationship) bool { return pt.HasRole(roles...) })
+func (m RelationshipMap) WithRoles(roles ...string) RelationshipMap {
+	return filterMap(m, func(pt *Participant, r *Relationship) bool { return pt.HasRole(roles...) })
 }
 
-func (l RelationshipMap) WithoutRoles(roles ...string) RelationshipMap {
-	return filterMap(l, func(pt *Participant, r *Relationship) bool { return !pt.HasRole(roles...) })
+func (m RelationshipMap) WithoutRoles(roles ...string) RelationshipMap {
+	return filterMap(m, func(pt *Participant, r *Relationship) bool { return !pt.HasRole(roles...) })
 }
 
-func (l RelationshipMap) coparticipants() RelationshipMap {
+func (m RelationshipMap) coparticipants() RelationshipMap {
 	var cop = make(RelationshipMap)
-	for pt, r := range l {
+	for pt, r := range m {
 		maps.Insert(cop, maps.All(r.coparticipantsOf(pt)))
 	}
 	return cop
@@ -126,12 +126,12 @@ func (m EventMap) Events() EventList {
 	return slices.Collect(maps.Values(m))
 }
 
-func (l EventMap) WithRoles(roles ...string) EventMap {
-	return filterMap(l, func(pt *Participant, _ *Event) bool { return pt.HasRole(roles...) })
+func (m EventMap) WithRoles(roles ...string) EventMap {
+	return filterMap(m, func(pt *Participant, _ *Event) bool { return pt.HasRole(roles...) })
 }
 
-func (l EventMap) WithTypes(types ...string) EventMap {
-	return filterMap(l, func(_ *Participant, e *Event) bool { return e.HasType(types...) })
+func (m EventMap) WithTypes(types ...string) EventMap {
+	return filterMap(m, func(_ *Participant, e *Event) bool { return e.HasType(types...) })
 }
 
 func parseParticipants(ctx *context, inner []glx.Participant, propertyDefs map[string]*glx.PropertyDefinition) ParticipantList {
