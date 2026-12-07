@@ -55,6 +55,68 @@ func (l ParticipantList) WithRoles(roles ...string) ParticipantList {
 	return matches
 }
 
+// A RelationshipParticipant pairs a participant with its associated
+// relationship. This allows navigating from the participant to the
+// relationship.
+type RelationshipParticipant struct {
+	*Participant
+	Relationship *Relationship
+}
+
+func (c *RelationshipParticipant) HasRole(roles ...string) bool {
+	return slices.Contains(roles, string(c.Role))
+}
+
+func (c *RelationshipParticipant) HasType(types ...string) bool {
+	return slices.Contains(types, string(c.Relationship.Type))
+}
+
+type RelationshipParticipantList []*RelationshipParticipant
+
+// WithRoles returns the relations in l whose participant Role is present in roles.
+//
+//	parentRoles := []string{
+//		"parent",
+//		"adoptive_parent",
+//		"foster_parent",
+//		"stepparent",
+//	}
+//	childRoles := []string{
+//		"child",
+//		"adopted_child",
+//		"foster_child",
+//		"stepchild",
+//	}
+//
+//	parents := relations.WithRoles(parentRoles)
+//	spouses := relations.WithRoles("spouse")
+//	children := relations.WithRoles(childRoles)
+func (l RelationshipParticipantList) WithRoles(roles ...string) RelationshipParticipantList {
+	return filterSlice(l, func(r *RelationshipParticipant) bool { return r.HasRole(roles...) })
+}
+
+func (l RelationshipParticipantList) WithoutRoles(roles ...string) RelationshipParticipantList {
+	return filterSlice(l, func(r *RelationshipParticipant) bool { return !r.HasRole(roles...) })
+}
+
+// RelatedBy returns the relations in l whose relationship Type is present in types.
+func (l RelationshipParticipantList) RelatedBy(types ...string) RelationshipParticipantList {
+	return filterSlice(l, func(r *RelationshipParticipant) bool { return r.HasType(types...) })
+}
+
+func (l RelationshipParticipantList) coparticipants() RelationshipParticipantList {
+	var cop RelationshipParticipantList
+	for _, rp := range l {
+		skip := rp.Participant
+		for _, pt := range rp.Relationship.Participants {
+			if pt != skip {
+				cop = append(cop, &RelationshipParticipant{pt, rp.Relationship})
+
+			}
+		}
+	}
+	return cop
+}
 func parseParticipants(ctx *context, inner []glx.Participant, propertyDefs map[string]*glx.PropertyDefinition) ParticipantList {
 	ppctx := ctx.Sub("Participants")
 

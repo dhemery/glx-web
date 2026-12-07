@@ -108,8 +108,8 @@ func (r *Relationship) compile(ctx *context) {
 	r.StartEvent = rctx.Catalog.EventsByID[inner.StartEvent]
 	r.Type = RelationshipType(inner.Type)
 
-	for _, p := range r.Participants {
-		p.Person.addRelationship(r)
+	for _, pt := range r.Participants {
+		pt.Person.addRelationship(pt, r)
 	}
 	if r.StartEvent != nil {
 		r.StartEvent.addRelationship(r)
