@@ -14,7 +14,6 @@ type templateSet struct {
 	site       map[string]*template.Template
 	entityType map[glx.EntityType]map[string]*template.Template
 	entity     map[glx.EntityType]map[string]*template.Template
-	partial    map[string]*template.Template
 }
 
 func (s templateSet) ForSite() map[string]*template.Template {
@@ -27,10 +26,6 @@ func (s templateSet) ForType(e glx.EntityType) map[string]*template.Template {
 
 func (s templateSet) ForEntity(e glx.EntityType) map[string]*template.Template {
 	return s.entity[e]
-}
-
-func (s templateSet) ForPartials() map[string]*template.Template {
-	return s.partial
 }
 
 func Templates(templateDir string, specs tmpl.Config, funcs template.FuncMap) (templateSet, error) {
@@ -54,8 +49,6 @@ func Templates(templateDir string, specs tmpl.Config, funcs template.FuncMap) (t
 		templates.entity[et] = c.compileTemplates("entity", typeSpec.Entity)
 	}
 
-	templates.partial = c.compilePartials(specs.Partials)
-
 	return templates, c.err
 }
 
@@ -76,23 +69,6 @@ func (c *templateCompiler) compileTemplates(context string, specs map[string]tmp
 		t, err := c.compileSpec(spec)
 		if err != nil {
 			c.err = fmt.Errorf("%s template %q: %w", context, name, err)
-			return nil
-		}
-		tt[name] = t
-	}
-	return tt
-}
-
-func (c *templateCompiler) compilePartials(specs map[string]tmpl.FileList) map[string]*template.Template {
-	if c.err != nil {
-		return nil
-	}
-
-	tt := make(map[string]*template.Template)
-	for name, files := range specs {
-		t, err := c.compileFileList(files)
-		if err != nil {
-			c.err = fmt.Errorf("partial %q: %w", name, err)
 			return nil
 		}
 		tt[name] = t
@@ -127,15 +103,6 @@ func (c *templateCompiler) compileSpec(spec tmpl.Spec) (*template.Template, erro
 	}
 
 	return c.parseFiles(base, spec.Files)
-}
-
-func (c *templateCompiler) compileFileList(files tmpl.FileList) (*template.Template, error) {
-	if len(files) == 0 {
-		return nil, errors.New("no files")
-	}
-
-	name := filepath.Base(files[0])
-	return c.parseFiles(template.New(name).Funcs(c.funcs), files)
 }
 
 func (c *templateCompiler) parseFiles(t *template.Template, fnames tmpl.FileList) (*template.Template, error) {

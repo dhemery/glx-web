@@ -15,9 +15,8 @@ func newFuncMap(c *ctx) map[string]any {
 		// Context functions
 		"context": func() Context { return c },
 
-		// Partial functions
-		"eval":   c.eval,
-		"return": c.results.set,
+		// Template evaluation functions
+		"eval": c.eval,
 
 		// Type test functions
 		"is_entity":           isEntity,

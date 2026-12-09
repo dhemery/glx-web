@@ -78,8 +78,6 @@ func run(_ *cobra.Command, _ []string) error {
 		return fmt.Errorf("loading templates: %w", err)
 	}
 
-	ctx.InstallPartials(tmpls.ForPartials())
-
 	renderer := &render.Renderer{
 		Clean:     clean,
 		MediaDir:  filepath.Join(archiveDir, "media/files"),

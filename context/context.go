@@ -1,9 +1,7 @@
 package context
 
 import (
-	"errors"
 	"fmt"
-	"strings"
 	"text/template"
 )
 
@@ -35,20 +33,19 @@ var _ Context = &ctx{}
 // The result implements [Context].
 func New(data any) (*ctx, template.FuncMap) {
 	c := &ctx{
-		data:    data,
-		globals: make(map[string]any),
+		data:               data,
+		globals:            make(map[string]any),
+		templateEvaluators: make(map[string]*templateEvaluator),
 	}
 	return c, newFuncMap(c)
 }
 
 type ctx struct {
-	data    any
-	globals map[string]any
-	locals  map[string]any
-	path    string
-
-	partials map[string]*template.Template
-	results  resultStack
+	data               any
+	globals            map[string]any
+	locals             map[string]any
+	path               string
+	templateEvaluators map[string]*templateEvaluator
 }
 
 func (c *ctx) Data() any {
@@ -67,68 +64,19 @@ func (c *ctx) Path() string {
 	return c.path
 }
 
-func (c *ctx) StartPage(path string) {
+func (c *ctx) StartPage(path string, tmpl *template.Template) {
 	c.locals = make(map[string]any)
 	c.path = path
+	for _, t := range tmpl.Templates() {
+		e := &templateEvaluator{Template: t}
+		c.templateEvaluators[e.Name()] = e
+	}
 }
 
-func (c *ctx) InstallPartials(partials map[string]*template.Template) {
-	c.partials = partials
-}
-
-func (c *ctx) eval(name string, data any) (any, error) {
-	tmpl, ok := c.partials[name]
+func (c *ctx) eval(name string, args ...any) (string, error) {
+	e, ok := c.templateEvaluators[name]
 	if !ok {
-		return nil, fmt.Errorf("no such partial template: %q", name)
+		return "", fmt.Errorf("%q: no such template", name)
 	}
-
-	c.results.push()
-	defer c.results.pop()
-
-	var output strings.Builder
-	if err := tmpl.Execute(&output, data); err != nil {
-		return nil, err
-	}
-
-	result := c.results.top()
-
-	// If the partial set a result, return the result.
-	if result != nil {
-		return *result, nil
-	}
-
-	// The partial did not set a result. Return its output.
-	return output.String(), nil
-}
-
-var errEmptyResultStack = errors.New("no active partial")
-
-// resultStack is the stack of results set by the currently executing partials.
-type resultStack []*any
-
-// push pushes a new unset result onto the stack.
-func (s *resultStack) push() {
-	*s = append(*s, nil)
-}
-
-// set sets the result at the top of the stack.
-func (s *resultStack) set(result any) (any, error) {
-	top := len(*s) - 1
-	if top < 0 {
-		return nil, errEmptyResultStack
-	}
-
-	(*s)[top] = &result
-
-	return result, nil
-}
-
-// top returns the top result from the stack.
-func (s *resultStack) top() *any {
-	return (*s)[len(*s)-1]
-}
-
-// pop removes the top result from the stack.
-func (s *resultStack) pop() {
-	*s = (*s)[:len(*s)-1]
+	return e.Evaluate(args)
 }

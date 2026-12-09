@@ -17,11 +17,6 @@ type Config struct {
 	Data any `json:"data"`
 	// Templates to render the site files.
 	Templates SiteSpec `json:"templates"`
-	// Each Partial template can be executed by the eval function to
-	// compute a result. The map key is used as the name of the partial.
-	// The map value is the list of files to parse to build the template.
-	// The first file must define the body of the partial.
-	Partials map[string]FileList `json:"partials"`
 }
 
 // SiteSpec specifies the templates for the site and for each entity type.

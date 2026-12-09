@@ -52,16 +52,6 @@ The [Config.Templates] field defines four kinds of templates:
     and the result is used as the path for the rendered file
     relative to the output directory.
 
-# Partial Templates
-
-Use the [Config.Partials] field
-to declare partial templates.
-A partial template
-is a template that computes a result
-instead of writing to a file.
-To execute a partial template,
-call the eval function.
-
 # Custom Data
 
 Use the [Config.Data] field

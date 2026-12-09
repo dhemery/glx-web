@@ -21,7 +21,7 @@ type templateSet interface {
 
 type context interface {
 	Data() any
-	StartPage(string)
+	StartPage(string, *template.Template)
 }
 
 type Renderer struct {
@@ -123,7 +123,7 @@ func (r *Renderer) executeTemplate(name string, dot any, tmpl *template.Template
 	}
 	defer f.Close()
 
-	r.Context.StartPage(name)
+	r.Context.StartPage(name, tmpl)
 
 	return tmpl.Execute(f, dot)
 }
